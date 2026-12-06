@@ -1,0 +1,441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>100bcards · 同源存档导出与转换</title>
+  <style>
+    /* Hallmark · genre: modern-minimal · macrostructure: Workbench · theme: Cobalt · enrichment: E3 · nav: N1a · footer: Ft2 */
+    :root {
+      --paper: oklch(98.5% 0.004 250);
+      --ink: oklch(24% 0.02 258);
+      --muted: oklch(48% 0.02 257);
+      --rule: oklch(86% 0.012 255);
+      --accent: oklch(58% 0.20 256);
+      --accent-soft: oklch(95% 0.04 256);
+      --graphite: oklch(22% 0.016 260);
+      --danger: oklch(57% 0.19 25);
+    }
+    * { box-sizing: border-box; }
+    html { background: var(--paper); }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--paper);
+      font: 14px/1.55 Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      border-bottom: 1px solid var(--rule);
+      padding: 14px clamp(18px, 5vw, 56px);
+      display: flex; align-items: baseline; justify-content: space-between; gap: 18px;
+    }
+    .wordmark { letter-spacing: .04em; font-weight: 650; }
+    .wordmark small {
+      color: var(--muted); margin-left: 10px;
+      font: 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .08em; text-transform: uppercase;
+    }
+    .status-chip {
+      color: var(--accent); border: 1px solid var(--accent); border-radius: 6px;
+      padding: 5px 9px; font: 11px/1 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em;
+    }
+    main { width: min(980px, calc(100% - 36px)); margin: 0 auto; padding: 36px 0 58px; }
+    .eyebrow {
+      color: var(--accent); margin: 0 0 16px;
+      font: 12px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+    h1 {
+      max-width: 13ch; margin: 0 0 20px;
+      font-size: clamp(34px, 5.5vw, 58px); line-height: .98; letter-spacing: -.06em; font-weight: 650;
+    }
+    .lede { max-width: none; color: var(--muted); font-size: 16px; margin: 0 0 26px; }
+    .panel {
+      border: 1px solid var(--rule); border-radius: 10px; background: #fff;
+      box-shadow: 0 1px 2px oklch(24% 0.02 258 / .05); overflow: hidden;
+    }
+    .step { padding: 20px; border-bottom: 1px solid var(--rule); }
+    .step:last-child { border-bottom: 0; }
+    .step-no {
+      color: var(--accent); margin-bottom: 7px;
+      font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace; letter-spacing: .08em;
+    }
+    h2 { margin: 0 0 8px; font-size: 19px; letter-spacing: -.02em; }
+    .step p { margin: 0 0 15px; color: var(--muted); max-width: 78ch; }
+    label {
+      display: block; margin: 16px 0 7px;
+      font: 11px/1.2 ui-monospace, SFMono-Regular, Consolas, monospace;
+      letter-spacing: .08em; text-transform: uppercase; color: var(--muted);
+    }
+    textarea {
+      display: block; width: 100%; min-height: 154px; resize: vertical;
+      padding: 11px 12px; border: 1px solid var(--rule); border-radius: 8px;
+      color: var(--ink); background: oklch(99.5% 0.002 250);
+      font: 12px/1.55 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    textarea[readonly] { color: var(--muted); background: oklch(97% 0.008 250); }
+    textarea:focus, button:focus-visible {
+      outline: 3px solid oklch(78% 0.12 256 / .4); outline-offset: 2px;
+    }
+    .actions { display: flex; flex-wrap: wrap; gap: 9px; margin-top: 12px; }
+    button {
+      border: 1px solid var(--rule); border-radius: 6px; background: #fff; color: var(--ink);
+      padding: 10px 14px; font-weight: 650;
+      transition: border-color .16s ease, color .16s ease, background .16s ease;
+    }
+    button:hover { border-color: var(--accent); color: var(--accent); }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    button.primary:hover { background: oklch(52% 0.20 256); color: #fff; }
+    button:disabled { opacity: .5; cursor: not-allowed; }
+    .notice {
+      margin: 14px 0 0; padding: 11px 12px; border-left: 3px solid var(--accent);
+      background: var(--accent-soft); color: var(--muted);
+    }
+    .notice strong { color: var(--ink); }
+    .notice.error { border-left-color: var(--danger); background: oklch(96% 0.025 25); }
+    code, .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+    .command {
+      margin: 12px 0; padding: 11px 12px; border: 1px solid var(--rule); border-radius: 8px;
+      background: var(--graphite); color: oklch(88% 0.01 250); overflow: auto;
+      font: 12px/1.65 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .readout {
+      margin-top: 13px; padding: 13px 15px; border-radius: 8px;
+      background: var(--graphite); color: oklch(88% 0.01 250);
+      font: 12px/1.6 ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .readout .ok { color: oklch(81% 0.13 155); }
+    .readout .dim { color: oklch(67% 0.02 255); }
+    footer {
+      width: min(980px, calc(100% - 36px)); margin: 0 auto;
+      border-top: 1px solid var(--rule); padding: 19px 0 28px;
+      color: var(--muted); font-size: 12px; display: flex; justify-content: space-between; gap: 18px;
+    }
+    @media (max-width: 680px) {
+      main { padding-top: 30px; }
+      .step { padding: 20px; }
+      .topbar, footer { padding-left: 18px; padding-right: 18px; }
+      footer { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark">100bcards <small>same-origin archive export</small></div>
+    <div class="status-chip" id="originChip">ORIGIN: …</div>
+  </header>
+
+  <main>
+    <p class="eyebrow">hosts + local HTTPS + localStorage</p>
+    <h1>导出原站存档</h1>
+    <p class="lede">打开终端提示的 <code>https://100bcards.com/archive-export.html</code>，点击按钮导出 localStorage，再转换成本地项目存档。</p>
+
+    <section class="panel" id="toolPanel">
+      <div class="step">
+        <div class="step-no">EXPORT</div>
+        <h2>导出 https://100bcards.com/ 的 JSON</h2>
+        <p>只有页面地址正确显示为 <code>https://100bcards.com</code> 或 <code>https://www.100bcards.com</code> 时，下面的导出按钮才可以读取 localStorage。</p>
+        <button class="primary" id="exportBtn">导出 https://100bcards.com 的 JSON</button>
+
+        <label for="exportBox">导出结果 JSON</label>
+        <textarea id="exportBox" spellcheck="false" placeholder="导出结果会出现在这里"></textarea>
+        <div class="actions">
+          <button id="downloadExportBtn">下载导出 JSON</button>
+          <button id="clearBtn">清空</button>
+        </div>
+        <div class="readout" id="exportStatus"><span class="dim">WAITING</span> · 等待导出</div>
+      </div>
+
+      <div class="step">
+        <div class="step-no">CONVERT</div>
+        <h2>转换为项目存档</h2>
+        <p>把导出的 JSON 转换为本地项目页面可导入的存档。</p>
+        <button class="primary" id="convertBtn">转换为项目存档</button>
+        <label for="resultBox">项目导入 JSON</label>
+        <textarea id="resultBox" readonly spellcheck="false" placeholder="转换结果会出现在这里"></textarea>
+        <div class="actions">
+          <button id="downloadConvertedBtn">下载项目存档</button>
+        </div>
+        <div class="readout" id="convertStatus"><span class="dim">WAITING</span> · 等待转换</div>
+        <p class="notice">下载后，打开 <code>original/index.html</code> 或 <code>index.html</code>，进入“存档数据 → 导入这份数据”。</p>
+      </div>
+    </section>
+
+    <p class="notice" id="message" role="status">请使用终端提示的 https://100bcards.com/archive-export.html 打开本页。</p>
+  </main>
+
+  <footer>
+    <span>100bcards · same-origin archive export</span>
+    <span>协议、域名、端口必须与原站保持一致。</span>
+  </footer>
+
+  <script>
+    (() => {
+      const $ = (id) => document.getElementById(id);
+      const knownKeys = [
+        'human-archive-pixel-2', 'human-archive-pixel', '100bcards-save',
+        '1in100billion-save', 'gameSave', 'game-save', 'save', 'state', 'gameState', 'data'
+      ];
+      const isSameOrigin = /(^|\.)100bcards\.com$/i.test(location.hostname || '') && location.protocol === 'https:';
+
+      $('originChip').textContent = `ORIGIN: ${location.origin || 'file://'}`;
+
+      const say = (text, isError = false) => {
+        const el = $('message');
+        el.textContent = text;
+        el.classList.toggle('error', isError);
+      };
+
+      const parseMaybe = (value) => {
+        if (typeof value !== 'string') return value;
+        try { return JSON.parse(value); } catch { return value; }
+      };
+
+      const firstPresent = (obj, names, fallback = undefined) => {
+        for (const name of names) {
+          if (obj && Object.prototype.hasOwnProperty.call(obj, name) && obj[name] !== null && obj[name] !== undefined) return obj[name];
+        }
+        return fallback;
+      };
+
+      const normalizeKey = (value) => {
+        if (typeof value === 'string') {
+          const text = value.trim();
+          if (/^\d{1,12}:\d{1,4}$/.test(text)) return text;
+          if (/^\d+$/.test(text)) return `${text}:0`;
+        }
+        if (typeof value === 'number' && Number.isInteger(value) && value >= 0) return `${value}:0`;
+        if (value && typeof value === 'object') {
+          const id = firstPresent(value, ['key', 'cardKey', 'cardId', 'id', 'personId', 'person_id']);
+          const age = firstPresent(value, ['age', 'months', 'month', 'ageMonths'], 0);
+          if (typeof id === 'string' && /^\d{1,12}:\d{1,4}$/.test(id.trim())) return id.trim();
+          if (typeof id === 'number' && Number.isInteger(id) && id >= 0) return `${id}:${Number.isInteger(age) && age >= 0 ? age : 0}`;
+        }
+        return null;
+      };
+
+      const normalizeKeys = (value) => {
+        const source = Array.isArray(value) ? value : (value && typeof value === 'object' ? Object.keys(value) : []);
+        return [...new Set(source.map(normalizeKey).filter(Boolean))];
+      };
+
+      const normalizeCountMap = (value) => {
+        const out = {};
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return out;
+        for (const [key, raw] of Object.entries(value)) {
+          const count = Number(raw);
+          if (Number.isFinite(count) && count > 0) out[key] = Math.floor(count);
+        }
+        return out;
+      };
+
+      const normalizePacks = (value) => {
+        if (Array.isArray(value)) {
+          const out = {};
+          for (const entry of value) {
+            const key = firstPresent(entry, ['key', 'pack', 'id', 'kind']);
+            const count = Number(firstPresent(entry, ['count', 'qty', 'quantity'], 0));
+            if (typeof key === 'string' && Number.isFinite(count) && count > 0) out[key] = Math.floor(count);
+          }
+          return out;
+        }
+        return normalizeCountMap(value);
+      };
+
+      const itemsFromDump = (value) => {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+        if (value.items && typeof value.items === 'object') return value.items;
+        if (value.localStorage && typeof value.localStorage === 'object') return value.localStorage;
+        if (value.storage && typeof value.storage === 'object') return value.storage;
+        if (Array.isArray(value.entries)) {
+          const out = {};
+          for (const entry of value.entries) {
+            const key = firstPresent(entry, ['key', 'name']);
+            const val = firstPresent(entry, ['value', 'val']);
+            if (typeof key === 'string') out[key] = val;
+          }
+          return out;
+        }
+        return null;
+      };
+
+      const unwrapState = (input) => {
+        const items = itemsFromDump(input);
+        let current = input;
+        let lang = null;
+        if (items) {
+          for (const key of knownKeys) {
+            if (items[key] !== undefined) {
+              current = items[key];
+              break;
+            }
+          }
+          lang = items['archive-lang'] || items['language'] || items['lang'] || null;
+        }
+        current = parseMaybe(current);
+        if (current && typeof current === 'object' && current.kind === 'save' && current.data && typeof current.data === 'object') {
+          lang = lang || current.lang || null;
+          current = current.data;
+        }
+        if (current && typeof current === 'object') {
+          for (const key of ['data', 'state', 'save', 'gameState', 'game']) {
+            const nested = current[key];
+            if (nested && typeof nested === 'object' && (nested.keys || nested.cards || nested.collection || nested.level || nested.packs)) {
+              current = nested;
+              break;
+            }
+          }
+        }
+        return current && typeof current === 'object' && !Array.isArray(current) ? {state: current, lang} : {state: null, lang};
+      };
+
+      const convertState = (raw) => {
+        const keyParts = [];
+        for (const name of ['keys', 'cards', 'collection', 'owned', 'ownedCards', 'inventory']) {
+          const value = raw[name];
+          if (Array.isArray(value)) keyParts.push(...value);
+          else if (value && typeof value === 'object') keyParts.push(...Object.keys(value));
+        }
+        const keys = normalizeKeys(keyParts);
+        const present = new Set(keys);
+        const packs = normalizePacks(firstPresent(raw, ['packs', 'packCounts', 'packInventory', 'packOwned'], {}));
+        const normalizedPacks = Object.keys(packs).length ? packs : {'base:1': 10};
+        const levelRaw = firstPresent(raw, ['level', 'lv', 'playerLevel'], {lv: 1, charge: 0});
+        const level = typeof levelRaw === 'number'
+          ? {lv: Math.max(1, Math.floor(levelRaw)), charge: 0, tints: []}
+          : {
+              lv: Math.max(1, Math.floor(Number(levelRaw?.lv ?? levelRaw?.level ?? 1) || 1)),
+              charge: Math.max(0, Math.min(9, Math.floor(Number(levelRaw?.charge ?? 0) || 0))),
+              tints: Array.isArray(levelRaw?.tints) ? levelRaw.tints : []
+            };
+        const currentPack = firstPresent(raw, ['currentPack', 'selectedPack', 'activePack'], 'base:1');
+        return {
+          keys,
+          favorites: normalizeKeys(firstPresent(raw, ['favorites', 'favourites', 'favorite', 'starred'], [])).filter(k => present.has(k)),
+          pending: firstPresent(raw, ['pending', 'pendingPack'], null),
+          draws: Math.max(0, Math.floor(Number(firstPresent(raw, ['draws', 'packsOpened', 'openCount'], 0)) || 0)),
+          sound: firstPresent(raw, ['sound', 'audio'], true) !== false,
+          guideSeen: firstPresent(raw, ['guideSeen', 'tutorialSeen'], false) === true,
+          wishHistory: Array.isArray(firstPresent(raw, ['wishHistory', 'wishes'], [])) ? firstPresent(raw, ['wishHistory', 'wishes'], []) : [],
+          cardWishes: firstPresent(raw, ['cardWishes', 'wishByCard'], {}) || {},
+          drama: firstPresent(raw, ['drama', 'storyState'], {}) || {},
+          packs: normalizedPacks,
+          baseLimited: firstPresent(raw, ['baseLimited', 'limitedBase'], true) !== false,
+          chests: Math.max(0, Math.floor(Number(firstPresent(raw, ['chests', 'chestCount'], 0)) || 0)),
+          pity: firstPresent(raw, ['pity', 'srPity'], {off: false, boost: 0}) || {off: false, boost: 0},
+          pitySR: firstPresent(raw, ['pitySR', 'srPity', 'pity_sr'], {off: false, boost: 0}) || {off: false, boost: 0},
+          urPity: Math.max(0, Math.floor(Number(firstPresent(raw, ['urPity', 'pityUR', 'ur_pity'], 0)) || 0)),
+          currentPack: typeof currentPack === 'string' && normalizedPacks[currentPack] ? currentPack : Object.keys(normalizedPacks)[0] || 'base:1',
+          market: firstPresent(raw, ['market', 'shop'], null),
+          gifted: normalizeKeys(firstPresent(raw, ['gifted', 'giftedCards', 'gifts'], [])).filter(k => present.has(k)),
+          pastLives: firstPresent(raw, ['pastLives', 'renames', 'previousNames'], {}) || {},
+          nameOverrides: firstPresent(raw, ['nameOverrides', 'names'], {}) || {},
+          freeUsed: Array.isArray(firstPresent(raw, ['freeUsed', 'freeClaims'], [])) ? firstPresent(raw, ['freeUsed', 'freeClaims'], []) : [],
+          giftDay: firstPresent(raw, ['giftDay', 'dailyGift'], null),
+          trophy: firstPresent(raw, ['trophy', 'achievements'], null),
+          level,
+          parked: firstPresent(raw, ['parked', 'pendingPacks'], {}) || {}
+        };
+      };
+
+      const readExport = () => {
+        const text = $('exportBox').value.trim();
+        if (!text) throw new Error('导出结果为空，请先点击导出按钮。');
+        try { return JSON.parse(text); }
+        catch { throw new Error('导出结果不是有效 JSON。'); }
+      };
+
+      const currentDump = () => {
+        const items = {};
+        for (let i = 0; i < localStorage.length; i += 1) {
+          const key = localStorage.key(i);
+          items[key] = localStorage.getItem(key);
+        }
+        return {
+          app: '100bcards-local-export',
+          kind: 'localStorage-dump',
+          version: 1,
+          origin: location.origin,
+          exportedAt: new Date().toISOString(),
+          items
+        };
+      };
+
+      const download = (text, filename) => {
+        const blob = new Blob([text], {type: 'application/json'});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 3000);
+      };
+
+
+      $('exportBtn').addEventListener('click', () => {
+        if (!isSameOrigin) {
+          say('当前页面不在 https://100bcards.com 同源下。请按终端提示修改 hosts、启动服务并打开 https://100bcards.com/archive-export.html。', true);
+          return;
+        }
+        const dump = currentDump();
+        $('exportBox').value = JSON.stringify(dump, null, 2);
+        $('exportStatus').innerHTML = '<span class="ok">EXPORTED</span> · 已读取当前网站 localStorage';
+        say('导出完成。可以下载导出 JSON，或继续转换。');
+      });
+
+      $('downloadExportBtn').addEventListener('click', () => {
+        try {
+          const text = $('exportBox').value.trim();
+          if (!text) throw new Error('导出结果为空。');
+          JSON.parse(text);
+          download(text, '100bcards-localstorage.json');
+          say('已下载导出 JSON。');
+        } catch (error) { say(String(error), true); }
+      });
+
+      $('clearBtn').addEventListener('click', () => {
+        $('exportBox').value = '';
+        $('resultBox').value = '';
+        $('exportStatus').innerHTML = '<span class="dim">WAITING</span> · 等待导出';
+        $('convertStatus').innerHTML = '<span class="dim">WAITING</span> · 等待转换';
+        say('已清空。');
+      });
+
+      $('convertBtn').addEventListener('click', () => {
+        try {
+          const input = readExport();
+          const {state, lang} = unwrapState(input);
+          if (!state) throw new Error('没有找到可识别的存档对象。');
+          const payload = {
+            app: '1in100billion',
+            kind: 'save',
+            v: 1,
+            exported: new Date().toISOString(),
+            data: convertState(state)
+          };
+          if (typeof lang === 'string' && lang) payload.lang = lang;
+          $('resultBox').value = JSON.stringify(payload, null, 2);
+          $('convertStatus').innerHTML = '<span class="ok">CONVERTED</span> · 已生成项目导入 JSON';
+          say('转换完成。点击“下载项目存档”。');
+        } catch (error) {
+          $('convertStatus').innerHTML = `<span class="dim">INPUT ERROR</span> · ${String(error)}`;
+          say(String(error), true);
+        }
+      });
+
+      $('downloadConvertedBtn').addEventListener('click', () => {
+        const text = $('resultBox').value.trim();
+        if (!text) return say('请先点击“转换为项目存档”。', true);
+        download(text, '100bcards-import.json');
+        say('已下载 100bcards-import.json。');
+      });
+    })();
+  </script>
+</body>
+</html>
