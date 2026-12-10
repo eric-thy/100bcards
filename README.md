@@ -49,7 +49,6 @@
 
 ## 说明
 
-- `privacy.html`、`contact.html`、`terms.html`、`site.css` 是配套的静态页面。
 - 内容与卡面来自 [100bcards.com](https://100bcards.com/)（Shenhu Xiaode）。
 
 ## 许可证

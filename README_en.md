@@ -49,7 +49,6 @@ A single `index.html` holds all of the HTML, CSS and JavaScript: fonts are inlin
 
 ## Notes
 
-- `privacy.html`, `contact.html`, `terms.html` and `site.css` are the companion static pages.
 - Content and artwork from [100bcards.com](https://100bcards.com/) (Shenhu Xiaode).
 
 ## License
